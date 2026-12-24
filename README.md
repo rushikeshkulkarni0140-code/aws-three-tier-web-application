@@ -11,14 +11,14 @@ Deployment of a three-tier web application using AWS EC2, RDS, VPC and Applicati
 **Author:** Rushikesh Kulkarni
 
 ---
-
-![](https://nextwork.ai/rushikesh-kulkarni/uploads/b279ccad-6ebb-4334-90a4-11998108db98_fcg2t0o9)
-
 ## The Mission: Building a Production-Grade 3-Tier Web App
 
 ### Project goals and motivation
 
 In this project, I'm building a secure 3-tier web application on AWS EC2, RDS, and an Application Load Balancer so that I can learn how to structure and scale production-ready cloud infrastructure.
+
+![](https://nextwork.ai/rushikesh-kulkarni/uploads/b279ccad-6ebb-4334-90a4-11998108db98_fcg2t0o9)
+
 
 ## Configuring the AWS Environment
 
