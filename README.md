@@ -1,109 +1,113 @@
-# aws-three-tier-web-application
-Deployment of a three-tier web application using AWS EC2, RDS, VPC and Application Load Balancer.
+# Three-Tier Web App on AWS EC2
 
+A small Flask application deployed across two Amazon EC2 instances behind an Application Load Balancer (ALB), with a private Amazon RDS for MySQL database. The app was tested through the ALB and returned `Hello, connected to database: myappdb`.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://nextwork.ai/static/nextwork-logo-paper.svg" /><img src="https://nextwork.ai/static/nextwork-logo-leather.svg" alt="NextWork" width="300" /></picture>
+## Architecture
 
-# Deploy a 3-Tier Web App on AWS EC2
+```mermaid
+flowchart TB
+    User[Internet Users]
+    IGW[Internet Gateway]
 
-**Project Link:** [View Project](https://nextwork.ai/projects/b279ccad-6ebb-4334-90a4-11998108db98)
+    subgraph VPC["AWS VPC · 10.0.0.0/16"]
+        ALB["Application Load Balancer<br/>Public · HTTP port 80<br/>Health checks"]
 
-**Author:** Rushikesh Kulkarni
+        subgraph App["Application Tier · Two Availability Zones"]
+            EC2A["EC2 App 1<br/>Flask and PyMySQL<br/>Availability Zone A"]
+            EC2B["EC2 App 2<br/>Flask and PyMySQL<br/>Availability Zone B"]
+        end
 
----
-## The Mission: Building a Production-Grade 3-Tier Web App
+        subgraph Private["Database Tier · Private Subnets"]
+            RDS[("Amazon RDS for MySQL<br/>Database: myappdb<br/>Not publicly accessible")]
+        end
+    end
 
-### Project goals and motivation
+    User --> IGW
+    IGW --> ALB
+    ALB -->|HTTP port 80 · EC2 SG allows ALB SG| EC2A
+    ALB -->|HTTP port 80 · EC2 SG allows ALB SG| EC2B
+    EC2A -->|MySQL port 3306 · RDS SG allows app SG| RDS
+    EC2B -->|MySQL port 3306 · RDS SG allows app SG| RDS
 
-In this project, I'm building a secure 3-tier web application on AWS EC2, RDS, and an Application Load Balancer so that I can learn how to structure and scale production-ready cloud infrastructure.
+    classDef users fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef gateway fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:2px
+    classDef loadbalancer fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef app fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+    classDef database fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
 
-![](https://nextwork.ai/rushikesh-kulkarni/uploads/b279ccad-6ebb-4334-90a4-11998108db98_fcg2t0o9)
+    class User users
+    class IGW gateway
+    class ALB loadbalancer
+    class EC2A,EC2B app
+    class RDS database
+```
 
+## AWS components
 
-## Configuring the AWS Environment
+| Tier | AWS resources | Purpose |
+| --- | --- | --- |
+| Web | Application Load Balancer and target group | Accepts HTTP traffic and checks app instance health |
+| Application | Two EC2 instances in separate Availability Zones | Run the Flask app and connect to MySQL |
+| Database | Private RDS for MySQL instance and DB subnet group | Stores the `myappdb` database without public access |
+| Network | VPC `10.0.0.0/16`, public and private subnets, route tables, internet gateway | Separates public entry points from the private database tier |
 
-### Setting up the foundation
+## Request flow
 
-In this step, I'm setting up my AWS region and creating an EC2 key pair so that I can securely connect to my application servers and keep all my resources in the same location.
+1. A browser sends an HTTP request to the ALB.
+2. The ALB forwards the request to a healthy EC2 instance running Flask.
+3. Flask uses PyMySQL to query the RDS database.
+4. The app returns the database name as a response.
 
-![Configuring the AWS Environment](https://nextwork.ai/rushikesh-kulkarni/uploads/b279ccad-6ebb-4334-90a4-11998108db98_zarr7bzf)
+## Security groups
 
-## Designing a Secure VPC with Network Segmentation
+The project uses separate security groups for the ALB, EC2 application tier, and RDS database:
 
-### Building public and private subnets
+- **ALB security group:** accepts web traffic on port 80.
+- **EC2 application security group:** accepts app traffic from the ALB security group on port 80.
+- **RDS security group:** accepts MySQL traffic from the EC2 application security group on port 3306.
 
-In this step, I'm building a custom VPC with public and private subnets across two Availability Zones and setting up three chained security groups so that my app has a secure, isolated network where database traffic is completely hidden from the internet.
+The database is not publicly accessible. During troubleshooting, the project report describes temporarily allowing HTTP from the tester's public IP to an EC2 instance. Remove that temporary rule when direct browser access is no longer needed; the app tier should receive web traffic from the ALB only.
 
-![Designing a Secure VPC with Network Segmentation](https://nextwork.ai/rushikesh-kulkarni/uploads/b279ccad-6ebb-4334-90a4-11998108db98_adadjhtr)
+## Deployment outline
 
-### Enforcing least-privilege security group rules
+The resources for this project were configured in the AWS Console and on the EC2 instances. **Terraform was not used for this project.**
 
-Traffic from the internet can only reach the private database by passing through each tier in order because ALB-SG allows public web traffic from the internet, EC2-SG allows traffic only from ALB-SG, and RDS-SG allows database traffic only from EC2-SG.
+1. Create a VPC with public and private subnets in two Availability Zones.
+2. Create security groups for the ALB, app instances, and database.
+3. Create an RDS for MySQL instance in private subnets and create the `myappdb` database.
+4. Launch two EC2 app instances in separate Availability Zones. Install Python, Flask, and PyMySQL, then run the Flask app on port 80.
+5. Create an ALB and target group for port 80. Register both app instances and use `/` for the health check path.
+6. Test the ALB response and verify the database connection.
 
-## Deploying Flask on EC2
+## Database credentials
 
-### Launching the app tier
+Do not put the RDS password in source code or in this README. Supply it to the Flask process through an environment variable such as `DB_PASSWORD`, and keep secrets out of GitHub. If a password was ever committed or shared, rotate it in RDS.
 
-In this step, I'm launching an EC2 instance in a public subnet and deploying a Flask web application on it so that I can verify my VPC network, subnets, and security groups are working together correctly to serve web traffic.
+## Verification and failover
 
-![Deploying Flask on EC2](https://nextwork.ai/rushikesh-kulkarni/uploads/b279ccad-6ebb-4334-90a4-11998108db98_htjtmywa)
+The successful browser response was:
 
-### What a working page proves about the infrastructure
+```text
+Hello, connected to database: myappdb
+```
 
-Seeing this page proves that my EC2 instance is running and reachable on the internet. My security group allows inbound HTTP traffic on port 80, and Flask is running and responding to requests.
+The project also tested ALB health checks by stopping Flask on one app instance. The load balancer marked that target unhealthy and sent requests to the remaining healthy instance. Both targets were later shown healthy in the target group.
 
-What we fixed:\
-\- Problem: EC2-SG only allowed HTTP traffic from the load balancer's security group (ALB-SG), so my browser was blocked.\
-\- Fix: We added an HTTP rule on port 80 to EC2-SG with my public IP address (103.10.224.250/32) as the source.\
-\- What stayed the same: The ALB-SG rule is still active for our future load balancer. The route table, network ACL, and Flask settings did not change.
+## Technologies
 
-## Connecting a Private RDS MySQL Database
+- Amazon VPC, subnets, route tables, and security groups
+- Amazon EC2 and Amazon Linux 2023
+- Application Load Balancer and target group health checks
+- Amazon RDS for MySQL
+- Python, Flask, and PyMySQL
 
-### Wiring the database tier
+## Lessons learned
 
-In this step, I'm setting up a private Amazon RDS MySQL database in my private database subnets so that my Flask application has a secure and isolated place to store and retrieve data away from the public internet.
+- How to separate a web, application, and database tier in a VPC
+- How chained security group rules restrict traffic between tiers
+- How an ALB health check detects an unavailable app instance
+- How a Flask app connects to a private MySQL database
 
-![Connecting a Private RDS MySQL Database](https://nextwork.ai/rushikesh-kulkarni/uploads/b279ccad-6ebb-4334-90a4-11998108db98_npm727sl)
+## Cleanup
 
-![Connecting a Private RDS MySQL Database](https://nextwork.ai/rushikesh-kulkarni/uploads/b279ccad-6ebb-4334-90a4-11998108db98_h1xjeour)
-
-## Achieving High Availability with an ALB Across Two Availability Zones
-
-### Scaling with a load balancer
-
-In this step, I'm setting up a second EC2 instance in a different Availability Zone and fronting them both with an Application Load Balancer so that I can make my application highly available and balance incoming web traffic across my servers.
-
-### Why multi-AZ means high availability
-
-This setup is highly available because it removes single points of failure by running your app in two physically separate datacenters (Availability Zones). If one EC2 instance or zone goes offline, the Application Load Balancer immediately detects the failure. It then routes all user traffic to the remaining healthy server, keeping your website online with zero downtime.
-
-## Secret Mission: Proving ALB Failover with a Health Check Endpoint
-
-![Secret Mission: Proving ALB Failover with a Health Check Endpoint](https://nextwork.ai/rushikesh-kulkarni/uploads/b279ccad-6ebb-4334-90a4-11998108db98_s78okc6v)
-
-### Observing automatic traffic rerouting
-
-In this project extension, I observed that when I stopped Flask on one instance and refreshed the ALB URL, the website stayed online without any downtime. The load balancer automatically detected that the stopped server was unhealthy through its failed health checks and directed all my web requests to the second, healthy EC2 instance instead. This seamless failover keeps our application completely online and proves that our high availability design works perfectly!
-
-## Reflections and Takeaways
-
-### Key tools and concepts learned
-
-In this project, I learned how to build a secure, production-grade 3-tier web architecture on AWS.
-
-The key tools and concepts I mastered include:\
-1\. VPC Networking: Designing a virtual network with public subnets for public-facing components and private subnets to isolate backend resources across multiple Availability Zones.\
-2\. Chained Security Groups: Restricting traffic flow so that the RDS database is only accessible by the EC2 app servers, and the EC2 instances are only accessible via the Application Load Balancer.\
-3\. Amazon EC2 & Flask: Launching application instances to run a web server and using administrator (sudo) privileges to securely edit configuration files.\
-4\. Amazon RDS: Provisioning a private MySQL database to store and isolate application data away from the public internet.\
-5\. Application Load Balancer (ALB): Routing public web traffic across multiple instances and configuring health checks to achieve automatic server failover and high availability.
-
-### Time and challenges
-
-It took me about 4 hours to complete this project. This time was spent setting up the custom VPC network, launching the EC2 instances, provisioning the private RDS database, and configuring the Application Load Balancer to test automatic failover.
-
-### Looking ahead
-
-I did this project today to learn how to design, build, and secure a production-ready 3-tier web application with public and private subnets, chained security groups, and an Application Load Balancer on AWS.
-
-Another skill I want to learn is using Infrastructure as Code (IaC) tools like Terraform to automate this entire multi-tier deployment, or setting up continuous CI/CD pipelines to deploy updates automatically.
+To avoid ongoing AWS charges after the project, remove the ALB, EC2 instances, RDS database, NAT gateway (if present), and other project resources from the AWS Console. Back up any database data you want to keep before deleting RDS.
