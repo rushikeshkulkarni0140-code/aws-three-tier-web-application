@@ -1,5 +1,18 @@
 # Three-Tier Web Application on AWS EC2
 
+## Project Information
+
+- **Project Name:** Three-Tier Web Application on AWS EC2
+- **Author:** Rushikesh Kulkarni
+- **Year:** 2026
+- **Platform:** Amazon Web Services (AWS)
+
+## Project Links
+
+- **Project Report:** [View PDF Report](project-report/aws-three-tier-web-application-project-report.pdf)
+- **GitHub Repository:** [View Source Code](https://github.com/rushikeshkulkarni0140-code/aws-three-tier-web-application)
+- **Original Project:** [View on NextWork](https://nextwork.ai/projects/b279ccad-6ebb-4334-90a4-11998108db98)
+
 ## Project Overview
 
 This project demonstrates the deployment of a Flask web application on AWS using two Amazon EC2 instances across two Availability Zones, an Application Load Balancer (ALB), and a private Amazon RDS for MySQL database.
@@ -219,15 +232,3 @@ Resources to check include:
 
 Back up any database information you want to keep before deleting RDS.
 
-## Project Information
-
-- **Project Name:** Three-Tier Web Application on AWS EC2
-- **Author:** Rushikesh Kulkarni
-- **Year:** 2026
-- **Platform:** Amazon Web Services (AWS)
-
-## Project Links
-
-- **Project Report:** [View PDF Report](project-report/aws-three-tier-web-application-project-report.pdf)
-- **GitHub Repository:** [View Source Code](https://github.com/rushikeshkulkarni0140-code/aws-three-tier-web-application)
-- **Original Project:** [View on NextWork](https://nextwork.ai/projects/b279ccad-6ebb-4334-90a4-11998108db98)
