@@ -13,37 +13,44 @@ Hello, connected to database: myappdb
 ```
 
 ## Architecture
- [AWS three-tier web application architecture](./images/mermaid-diagram.png)
+
 ```mermaid
 flowchart TB
-    User[Internet Users]
-    IGW[Internet Gateway]
+    Users["Internet users"]
+    Admin["Administrator · allowlisted public IP"]
 
-    subgraph VPC["AWS VPC - 10.0.0.0/16"]
-        ALB["Application Load Balancer<br/>HTTP Port 80"]
+    subgraph VPC["Custom AWS VPC · 10.0.0.0/16"]
+        IGW["Internet Gateway"]
 
-        subgraph AZ1["Availability Zone 1"]
-            EC2A["EC2 Instance 1<br/>Flask Application<br/>PyMySQL"]
-            DB1["Private DB Subnet 1"]
+        subgraph Public["Public subnets · two Availability Zones"]
+            ALB["Application Load Balancer · HTTP 80 · health check GET /"]
+
+            subgraph AZ1["Availability Zone 1"]
+                Pub1["Public Subnet 1"]
+                App1["EC2 App 1 · Flask + PyMySQL"]
+            end
+
+            subgraph AZ2["Availability Zone 2"]
+                Pub2["Public Subnet 2"]
+                App2["EC2 App 2 · Flask + PyMySQL"]
+            end
         end
 
-        subgraph AZ2["Availability Zone 2"]
-            EC2B["EC2 Instance 2<br/>Flask Application<br/>PyMySQL"]
-            DB2["Private DB Subnet 2"]
+        subgraph DBGroup["Private DB subnet group · two Availability Zones"]
+            DBSubnet1["Private DB Subnet 1 · AZ 1"]
+            DBSubnet2["Private DB Subnet 2 · AZ 2"]
+            RDS[("Amazon RDS for MySQL · myappdb<br/>Instance in ap-southeast-2b<br/>Public access disabled")]
         end
-
-        RDS[("Amazon RDS for MySQL<br/>Database: myappdb<br/>Not publicly accessible")]
-
-        ALB -->|HTTP 80| EC2A
-        ALB -->|HTTP 80| EC2B
-        EC2A -->|MySQL 3306| RDS
-        EC2B -->|MySQL 3306| RDS
-        DB1 -. RDS subnet group .- RDS
-        DB2 -. RDS subnet group .- RDS
     end
 
-    User --> IGW
+    Users -->|HTTP 80 · ALB security group| IGW
     IGW --> ALB
+    ALB -->|HTTP 80 · EC2 security group allows ALB security group| App1
+    ALB -->|HTTP 80 · EC2 security group allows ALB security group| App2
+    App1 -->|MySQL 3306 · RDS security group allows EC2 security group| RDS
+    App2 -->|MySQL 3306 · RDS security group allows EC2 security group| RDS
+    Admin -.->|SSH 22 · allowlisted IP| App1
+    Admin -.->|SSH 22 · allowlisted IP| App2
 ```
 
 ## AWS Services Used
