@@ -1,19 +1,19 @@
-# Three-Tier Web Application on AWS EC2
+# 🚀 Three-Tier Web Application on AWS EC2
 
-## Project Information
+## 📋 Project Information
 
 - **Project Name:** Three-Tier Web Application on AWS EC2
 - **Author:** Rushikesh Kulkarni
 - **Year:** 2026
 - **Platform:** Amazon Web Services (AWS)
 
-## Project Links
+## 🔗 Project Links
 
 - **Project Report:** [View PDF Report](project-report/aws-three-tier-web-application-project-report.pdf)
 - **GitHub Repository:** [View Source Code](https://github.com/rushikeshkulkarni0140-code/aws-three-tier-web-application)
 - **Original Project:** [View on NextWork](https://nextwork.ai/projects/b279ccad-6ebb-4334-90a4-11998108db98)
 
-## Project Overview
+## 📖 Project Overview
 
 This project demonstrates the deployment of a Flask web application on AWS using two Amazon EC2 instances across two Availability Zones, an Application Load Balancer (ALB), and a private Amazon RDS for MySQL database.
 
@@ -25,7 +25,7 @@ The application was successfully tested through the ALB and returned:
 Hello, connected to database: myappdb
 ```
 
-## Architecture
+## 🏗️ Architecture
 
 ```mermaid
 flowchart TB
@@ -78,7 +78,7 @@ flowchart TB
     class RDS database
 ```
 
-## AWS Services Used
+## ☁️ AWS Services Used
 
 | AWS Service | Purpose |
 |---|---|
@@ -91,7 +91,7 @@ flowchart TB
 | Amazon RDS for MySQL | Hosted the application database |
 | Security Groups | Controlled traffic between AWS resources |
 
-## Project Features
+## ⭐ Project Features
 
 - Custom VPC configuration using `10.0.0.0/16`.
 - Public and private subnet configuration across two Availability Zones.
@@ -102,7 +102,7 @@ flowchart TB
 - Application-to-database connectivity.
 - Failover testing using Target Group health checks.
 
-## Request Flow
+## 🔄 Request Flow
 
 1. A user accesses the application through the ALB DNS address.
 2. The ALB receives the incoming HTTP request.
@@ -111,24 +111,24 @@ flowchart TB
 5. The database connection is verified.
 6. The application returns the database name in the browser response.
 
-## Security Group Configuration
+## 🔐 Security Group Configuration
 
 Three separate Security Groups were configured to control communication between the AWS resources.
 
-### 1. ALB-SG
+### 1️⃣ ALB-SG
 - Allows inbound HTTP traffic on port 80 from the internet.
 
-### 2. EC2-SG
+### 2️⃣ EC2-SG
 - Allows inbound HTTP traffic on port 80 from ALB-SG.
 - SSH access was used for instance administration.
 
-### 3. RDS-SG
+### 3️⃣ RDS-SG
 - Allows inbound MySQL traffic on port 3306 from EC2-SG.
 - The database is not publicly accessible.
 
 **Troubleshooting note:** During testing, a temporary HTTP rule restricted to the administrator's public IP was added to EC2-SG to access an EC2 instance directly. This was a troubleshooting step, not the normal application traffic path.
 
-## Deployment Steps
+## 🚀 Deployment Steps
 
 The project was configured manually using the AWS Management Console and EC2 instances. Terraform was not used.
 
@@ -146,7 +146,7 @@ The project was configured manually using the AWS Management Console and EC2 ins
 12. Configured the health check path as `/`.
 13. Tested the application through the ALB DNS address.
 
-## Database Credentials and Security
+## 🔒 Database Credentials and Security
 
 Database credentials should not be stored directly in application source code or uploaded to GitHub.
 
@@ -154,9 +154,9 @@ The database password should be supplied through an environment variable such as
 
 Never upload AWS access keys, private keys, passwords or other sensitive information to a public repository.
 
-## Testing and Verification
+## 🧪 Testing and Verification
 
-### Application Connectivity
+### 🔌 Application Connectivity
 
 The Flask application successfully connected to the RDS MySQL database.
 
@@ -166,15 +166,15 @@ Successful browser response:
 Hello, connected to database: myappdb
 ```
 
-### Load Balancer Testing
+### ⚖️ Load Balancer Testing
 
 The application was accessed through the Application Load Balancer DNS address.
 
-### Target Group Health Checks
+### ❤️ Target Group Health Checks
 
 The Target Group was used to monitor the health of both EC2 instances.
 
-### Failover Testing
+### 🔄 Failover Testing
 
 - Stopped the Flask application on one EC2 instance.
 - The Target Group detected that the instance was unhealthy.
@@ -182,7 +182,7 @@ The Target Group was used to monitor the health of both EC2 instances.
 - Requests continued through the remaining healthy EC2 instance.
 - Both targets were later shown as healthy after testing.
 
-## Technologies Used
+## 🛠️ Technologies Used
 
 - Amazon VPC
 - Amazon EC2
@@ -195,7 +195,7 @@ The Target Group was used to monitor the health of both EC2 instances.
 - Flask
 - PyMySQL
 
-## What I Learned
+## 🎓 What I Learned
 
 - Creating and configuring a VPC.
 - Understanding public and private subnets.
@@ -206,7 +206,7 @@ The Target Group was used to monitor the health of both EC2 instances.
 - Troubleshooting security group and connectivity issues.
 - Testing traffic routing when an application instance becomes unhealthy.
 
-## Future Improvements
+## 🔮 Future Improvements
 
 The following are possible improvements for this project:
 
@@ -217,7 +217,7 @@ The following are possible improvements for this project:
 
 These improvements are planned and were not implemented as part of this project.
 
-## Project Cleanup
+## 🧹 Project Cleanup
 
 After completing the project and testing, AWS resources should be deleted to  avoid unnecessary charges.
 
