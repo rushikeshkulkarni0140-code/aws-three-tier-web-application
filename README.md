@@ -206,7 +206,7 @@ These improvements are planned and were not implemented as part of this project.
 
 ## Project Cleanup
 
-After completing the project and testing, AWS resources should be deleted to avoid unnecessary charges.
+After completing the project and testing, AWS resources should be deleted to  avoid unnecessary charges.
 
 Resources to check include:
 
