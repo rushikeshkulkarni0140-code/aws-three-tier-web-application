@@ -226,3 +226,9 @@ Back up any database information you want to keep before deleting RDS.
 - **Year:** 2026
 - **Platform:** Amazon Web Services (AWS)
 - **Project Report:** [View PDF Report](project-report/aws-three-tier-web-application-project-pdf.pdf)
+
+## Project Links
+
+- **GitHub Repository:** [View Source Code](https://github.com/rushikeshkulkarni0140-code/aws-three-tier-web-application)
+- **Project Report:** [View PDF Report](project-report/aws-three-tier-web-application-project-report.pdf)
+- **Original Project:** [View on NextWork](https://nextwork.ai/projects/b279ccad-6ebb-4334-90a4-11998108db98)
