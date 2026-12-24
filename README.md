@@ -14,43 +14,62 @@ Hello, connected to database: myappdb
 
 ## Architecture
 
+## Architecture
+
 ```mermaid
 flowchart TB
-    Users["Internet users"]
-    Admin["Administrator · allowlisted public IP"]
+    Users["Internet users / browser"]
+    Admin["Administrator<br/>Allowlisted public IP"]
 
     subgraph VPC["Custom AWS VPC · 10.0.0.0/16"]
         IGW["Internet Gateway"]
 
         subgraph Public["Public subnets · two Availability Zones"]
-            ALB["Application Load Balancer · HTTP 80 · health check GET /"]
+            ALB["Application Load Balancer<br/>Internet-facing · HTTP 80<br/>Health check: GET /"]
 
-            subgraph AZ1["Availability Zone 1"]
-                Pub1["Public Subnet 1"]
-                App1["EC2 App 1 · Flask + PyMySQL"]
+            subgraph AZ1["Availability Zone 1 · ap-southeast-2a"]
+                Pub1["Public Subnet 1<br/>CIDR not provided"]
+                App1["EC2 App 1<br/>Flask + PyMySQL"]
             end
 
-            subgraph AZ2["Availability Zone 2"]
-                Pub2["Public Subnet 2"]
-                App2["EC2 App 2 · Flask + PyMySQL"]
+            subgraph AZ2["Availability Zone 2 · ap-southeast-2b"]
+                Pub2["Public Subnet 2<br/>CIDR not provided"]
+                App2["EC2 App 2<br/>Flask + PyMySQL"]
             end
         end
 
-        subgraph DBGroup["Private DB subnet group · two Availability Zones"]
-            DBSubnet1["Private DB Subnet 1 · AZ 1"]
-            DBSubnet2["Private DB Subnet 2 · AZ 2"]
-            RDS[("Amazon RDS for MySQL · myappdb<br/>Instance in ap-southeast-2b<br/>Public access disabled")]
+        subgraph DBGroup["Private RDS DB subnet group · spans two Availability Zones"]
+            subgraph DBSubnetAZ1["Private DB subnet · Availability Zone 1"]
+                DBSubnet1["Private DB Subnet 1<br/>CIDR not provided"]
+            end
+
+            subgraph DBSubnetAZ2["Private DB subnet · Availability Zone 2"]
+                DBSubnet2["Private DB Subnet 2<br/>CIDR not provided"]
+                RDS[("Amazon RDS for MySQL<br/>Database: myappdb<br/>Instance: ap-southeast-2b<br/>Public access: disabled")]
+            end
         end
     end
 
-    Users -->|HTTP 80 · ALB security group| IGW
+    Users -->|HTTP 80 · allowed by ALB-SG| IGW
     IGW --> ALB
-    ALB -->|HTTP 80 · EC2 security group allows ALB security group| App1
-    ALB -->|HTTP 80 · EC2 security group allows ALB security group| App2
-    App1 -->|MySQL 3306 · RDS security group allows EC2 security group| RDS
-    App2 -->|MySQL 3306 · RDS security group allows EC2 security group| RDS
+    ALB -->|HTTP 80 · EC2-SG allows ALB-SG| App1
+    ALB -->|HTTP 80 · EC2-SG allows ALB-SG| App2
+    App1 -->|MySQL 3306 · RDS-SG allows EC2-SG| RDS
+    App2 -->|MySQL 3306 · RDS-SG allows EC2-SG| RDS
     Admin -.->|SSH 22 · allowlisted IP| App1
     Admin -.->|SSH 22 · allowlisted IP| App2
+
+    classDef user fill:#e8f1ff,stroke:#2563eb,stroke-width:2px,color:#172033
+    classDef gateway fill:#f2eaff,stroke:#7137c8,stroke-width:2px,color:#172033
+    classDef loadbalancer fill:#fff3e0,stroke:#e87500,stroke-width:2px,color:#172033
+    classDef app fill:#e8f7eb,stroke:#16823b,stroke-width:2px,color:#172033
+    classDef database fill:#f2eaff,stroke:#7137c8,stroke-width:2px,color:#172033
+
+    class Users,Admin user
+    class IGW gateway
+    class ALB loadbalancer
+    class App1,App2 app
+    class RDS database
 ```
 
 ## AWS Services Used
