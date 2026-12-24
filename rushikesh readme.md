@@ -13,7 +13,7 @@ Hello, connected to database: myappdb
 ```
 
 ## Architecture
-
+![AWS three-tier web application architecture](./images/mermaid-diagram.png)
 ```mermaid
 flowchart TB
     User[Internet Users]
