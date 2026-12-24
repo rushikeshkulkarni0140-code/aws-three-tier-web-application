@@ -14,8 +14,6 @@ Hello, connected to database: myappdb
 
 ## Architecture
 
-## Architecture
-
 ```mermaid
 flowchart TB
     Users["Internet users / browser"]
@@ -25,7 +23,7 @@ flowchart TB
         IGW["Internet Gateway"]
 
         subgraph Public["Public subnets · two Availability Zones"]
-            ALB["Application Load Balancer<br/>Internet-facing · HTTP 80<br/>Health check: GET /"]
+            ALB["Internet-facing Application Load Balancer<br/>HTTP 80 · health check GET /"]
 
             subgraph AZ1["Availability Zone 1 · ap-southeast-2a"]
                 Pub1["Public Subnet 1<br/>CIDR not provided"]
@@ -38,15 +36,10 @@ flowchart TB
             end
         end
 
-        subgraph DBGroup["Private RDS DB subnet group · spans two Availability Zones"]
-            subgraph DBSubnetAZ1["Private DB subnet · Availability Zone 1"]
-                DBSubnet1["Private DB Subnet 1<br/>CIDR not provided"]
-            end
-
-            subgraph DBSubnetAZ2["Private DB subnet · Availability Zone 2"]
-                DBSubnet2["Private DB Subnet 2<br/>CIDR not provided"]
-                RDS[("Amazon RDS for MySQL<br/>Database: myappdb<br/>Instance: ap-southeast-2b<br/>Public access: disabled")]
-            end
+        subgraph DBGroup["Private RDS DB subnet group · two Availability Zones"]
+            DBSubnet1["Private DB Subnet · AZ 1<br/>CIDR not provided"]
+            DBSubnet2["Private DB Subnet · AZ 2<br/>CIDR not provided"]
+            RDS[("Amazon RDS for MySQL<br/>Database: myappdb<br/>Instance: ap-southeast-2b<br/>Public access: disabled")]
         end
     end
 
