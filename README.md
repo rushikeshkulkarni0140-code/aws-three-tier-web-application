@@ -225,4 +225,4 @@ Back up any database information you want to keep before deleting RDS.
 - **Author:** Rushikesh Kulkarni
 - **Year:** 2026
 - **Platform:** Amazon Web Services (AWS)
-- **Project Report:** [View PDF Report](project-report/aws-three-tier-web-application-project-report.pdf)
+- **Project Report:** [View PDF Report](project-report/aws-three-tier-web-application-project-pdf.pdf)
